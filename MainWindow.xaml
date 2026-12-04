@@ -1,0 +1,155 @@
+﻿<Window x:Class="NetSpeedMonitor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Net Speed Monitor"
+        SizeToContent="WidthAndHeight"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" Topmost="True" ShowInTaskbar="False"
+        MouseLeftButtonDown="Window_MouseLeftButtonDown"
+        MouseWheel="Window_MouseWheel">
+    <Grid x:Name="RootGrid" Width="372" Height="182" Background="#01000000">
+        <Grid.LayoutTransform>
+            <ScaleTransform x:Name="Scale" ScaleX="1" ScaleY="1"/>
+        </Grid.LayoutTransform>
+        <Grid.ContextMenu>
+            <ContextMenu>
+                <MenuItem Header="Mode">
+                    <MenuItem Header="Full (with wave)" Tag="Full" Click="Mode_Click"/>
+                    <MenuItem Header="Compact (bar only)" Tag="Compact" Click="Mode_Click"/>
+                </MenuItem>
+                <MenuItem Header="Theme">
+                    <MenuItem Header="Orange" Tag="Orange" Click="Theme_Click"/>
+                    <MenuItem Header="White" Tag="White" Click="Theme_Click"/>
+                    <MenuItem Header="Red" Tag="Red" Click="Theme_Click"/>
+                </MenuItem>
+                <MenuItem Header="Size">
+                    <MenuItem Header="Small" Tag="0.75" Click="Size_Click"/>
+                    <MenuItem Header="Normal" Tag="1" Click="Size_Click"/>
+                    <MenuItem Header="Large" Tag="1.25" Click="Size_Click"/>
+                    <MenuItem Header="Extra large" Tag="1.5" Click="Size_Click"/>
+                </MenuItem>
+                <MenuItem Header="Animation">
+                    <MenuItem Header="Off (lowest CPU)" Tag="0" Click="Anim_Click"/>
+                    <MenuItem Header="Low (15 FPS)" Tag="15" Click="Anim_Click"/>
+                    <MenuItem Header="Normal (30 FPS)" Tag="30" Click="Anim_Click"/>
+                    <MenuItem Header="Ultra (60 FPS)" Tag="60" Click="Anim_Click"/>
+                </MenuItem>
+                <MenuItem x:Name="StartupItem" Header="Start with Windows"
+                          IsCheckable="True" Click="Startup_Click"/>
+                <Separator/>
+                <MenuItem Header="Exit" Click="Exit_Click"/>
+            </ContextMenu>
+        </Grid.ContextMenu>
+
+        <!-- کادر درخشان -->
+        <Border x:Name="BoxBorder" Margin="20" CornerRadius="20" BorderThickness="2"
+                BorderBrush="#FFFF9A1F">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop x:Name="BgTop" Color="#E62B1400" Offset="0"/>
+                    <GradientStop x:Name="BgBottom" Color="#E60D0600" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.Effect>
+                <DropShadowEffect x:Name="BoxGlow" Color="#FF8A00" BlurRadius="22"
+                                  ShadowDepth="0" Opacity="0.85"/>
+            </Border.Effect>
+        </Border>
+
+        <!-- حالت کامل -->
+        <Grid x:Name="FullContent" Margin="38,32,38,32">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="WifiIcon" FontFamily="Segoe MDL2 Assets" Text="&#xE701;"
+                           Foreground="#FFFFA21F" FontSize="22" VerticalAlignment="Center"/>
+                <TextBlock Text="Net Speed Monitor" Foreground="White"
+                           FontFamily="Segoe UI" FontSize="17" FontWeight="SemiBold"
+                           Margin="12,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <!-- موج متحرک -->
+            <Canvas x:Name="WaveCanvas" Grid.Row="1" Width="296" Height="44"
+                    Margin="0,4" ClipToBounds="True">
+                <Path x:Name="WaveFill" StrokeThickness="0">
+                    <Path.Fill>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop x:Name="FillTop" Color="#50FF8A00" Offset="0"/>
+                            <GradientStop x:Name="FillBottom" Color="#00FF8A00" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Path.Fill>
+                </Path>
+                <Path x:Name="WaveGlowOuter" Stroke="#FF8A00" StrokeThickness="9" Opacity="0.14"
+                      StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                <Path x:Name="WaveGlowInner" Stroke="#FF8A00" StrokeThickness="5" Opacity="0.28"
+                      StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                <Path x:Name="Wave" Stroke="#FFFFA21F" StrokeThickness="2.5"
+                      StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+            </Canvas>
+
+            <!-- سرعت‌ها (بزرگ‌تر شده) -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock x:Name="DownArrow" Text="↓" Foreground="#FFFFA21F"
+                               FontSize="26" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="DownText" Text="0 KB/s" Foreground="White"
+                               FontFamily="Segoe UI" FontSize="24" FontWeight="SemiBold"
+                               Margin="5,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <Rectangle x:Name="Divider" Grid.Column="1" Width="1" Height="32" Fill="#99FF9A1F"/>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock x:Name="UpArrow" Text="↑" Foreground="#FFFFA21F"
+                               FontSize="26" FontWeight="Bold" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="UpText" Text="0 KB/s" Foreground="White"
+                               FontFamily="Segoe UI" FontSize="24" FontWeight="SemiBold"
+                               Margin="5,0,0,0" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+        </Grid>
+
+        <!-- حالت فشرده (فقط نوار) -->
+        <Grid x:Name="CompactContent" Margin="34,20,34,20" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock x:Name="CIcon" FontFamily="Segoe MDL2 Assets" Text="&#xE701;"
+                       Foreground="#FFFFA21F" FontSize="22" VerticalAlignment="Center"/>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+                <TextBlock x:Name="CDownArrow" Text="↓" Foreground="#FFFFA21F"
+                           FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
+                <TextBlock x:Name="CDownText" Text="0 KB/s" Foreground="White"
+                           FontFamily="Segoe UI" FontSize="21" FontWeight="SemiBold"
+                           Margin="4,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+
+            <Rectangle x:Name="CDivider" Grid.Column="2" Width="1" Height="28" Fill="#99FF9A1F"/>
+
+            <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+                <TextBlock x:Name="CUpArrow" Text="↑" Foreground="#FFFFA21F"
+                           FontSize="24" FontWeight="Bold" VerticalAlignment="Center"/>
+                <TextBlock x:Name="CUpText" Text="0 KB/s" Foreground="White"
+                           FontFamily="Segoe UI" FontSize="21" FontWeight="SemiBold"
+                           Margin="4,0,0,0" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>
